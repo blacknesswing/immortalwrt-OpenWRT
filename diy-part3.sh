@@ -59,3 +59,14 @@ EOF
 
 chmod +x package/base-files/files/etc/init.d/fix-x86-model
 
+# -----------------------------
+# 六、临时 workaround：Rust 1.96.0 CI LLVM 404（2026-12-01）
+# -----------------------------
+# immortalwrt/packages openwrt-25.12 仍是 rust 1.96.0 + llvm.download-ci-llvm=true，
+# 预编译 LLVM 已过期，下载返回 404（immortalwrt/packages#2022），上游未修。
+# 改成 false 后从源码编译 LLVM，能编过但慢很多（多 1 小时以上）。
+# 上游修好（升到 1.96.1 或改回 false）后删掉这节。本节只改本次拉取的 feeds，
+# 不污染源码仓库。
+sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
+grep -q 'llvm.download-ci-llvm=false' feeds/packages/lang/rust/Makefile || { echo 'Rust workaround 未生效'; exit 1; }
+echo 'Rust workaround 已生效：download-ci-llvm=false'
