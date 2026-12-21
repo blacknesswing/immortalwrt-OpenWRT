@@ -58,3 +58,19 @@ boot() {
 EOF
 
 chmod +x package/base-files/files/etc/init.d/fix-x86-model
+
+# -----------------------------
+# 六、集成 MaoFan 主题与仪表盘
+# -----------------------------
+# 官方集成方式：把仓库 packages/ 下的目录复制到 package/maofan/
+# 固定 v1.3.2（软路由实测版本），升级时改这里的版本号
+# 克隆或复制失败直接报错，避免编出没带 MaoFan 的固件还不知道
+
+rm -rf /tmp/luci-theme-maofan
+git clone --depth 1 --branch v1.3.2 https://github.com/huladabang/luci-theme-maofan.git /tmp/luci-theme-maofan || exit 1
+mkdir -p package/maofan
+cp -r /tmp/luci-theme-maofan/packages/* package/maofan/ || exit 1
+for pkg in maofan-data maofan-stun luci-app-maofan luci-theme-maofan; do
+    [ -f "package/maofan/$pkg/Makefile" ] || { echo "MaoFan 集成失败：package/maofan/$pkg/Makefile 不存在"; exit 1; }
+done
+echo "MaoFan 主题与仪表盘已集成到 package/maofan/"
